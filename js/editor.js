@@ -1,6 +1,6 @@
 /* Visual editor: local course folder, live preview, Markdown pane, save in place. */
 import { state, SLIDE_DESIGN_WIDTH, SLIDE_DESIGN_HEIGHT, SLIDE_DESIGN_FONT_PX } from './state.js?v=2';
-import { renderSlideInto } from './render-slide.js?v=49';
+import { renderSlideInto } from './render-slide.js?v=50';
 import {
     LAYOUT_OPTIONS,
     NEW_SLIDE_MARKDOWN,

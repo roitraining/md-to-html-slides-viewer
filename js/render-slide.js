@@ -17,6 +17,16 @@ import {
 
 const WHITE_ROI_LOGO = new URL('../images/roi-logo-with-name-white.png', import.meta.url).href;
 const ROI_WORDMARK_RE = /(?:^|\/)roi-logo-with-name(?:-white)?\.(?:png|svg|webp|jpe?g)(?:\?.*)?$/i;
+const THEME_STOCK_IMAGES = {
+    'google-theme': {
+        'welcome.png': new URL('../images/google-theme/welcome.png', import.meta.url).href,
+        'agenda.png': new URL('../images/google-theme/agenda.png', import.meta.url).href,
+        'who-should-attend.png': new URL('../images/google-theme/who-should-attend.png', import.meta.url).href,
+        'prerequisites.png': new URL('../images/google-theme/prerequisites.png', import.meta.url).href,
+        'qa.png': new URL('../images/google-theme/qa.png', import.meta.url).href
+    }
+};
+const STOCK_IMAGE_RE = /(?:^|\/)(welcome|agenda|who-should-attend|prerequisites|qa)\.png(?:\?.*)?$/i;
 /* Title covers in these themes are dark. Light title slides keep the color wordmark. */
 const DARK_TITLE_THEMES = new Set(['roi-alt-theme', 'demo-theme', 'demo-2-theme']);
 
@@ -50,9 +60,8 @@ export function renderSlideInto(card, body, markdown, index, options = {}) {
     const copyButtons = options.copyButtons !== false;
     const layoutType = extractLayoutDirective(markdown, index);
 
-    const whiteWordmark = layoutType === 'title' && DARK_TITLE_THEMES.has(
-        document.documentElement.getAttribute('data-theme') || ''
-    );
+    const activeTheme = document.documentElement.getAttribute('data-theme') || '';
+    const whiteWordmark = layoutType === 'title' && DARK_TITLE_THEMES.has(activeTheme);
 
     if (card) {
         card.classList.remove(...LAYOUT_CLASSES, 'logo-on-dark');
@@ -78,7 +87,9 @@ export function renderSlideInto(card, body, markdown, index, options = {}) {
 
     processGitHubAlerts(body);
     markRoiWordmarks(body);
+    markStockImages(body);
     processRelativeImages(body);
+    applyThemeStockImages(body, activeTheme);
     if (whiteWordmark) useWhiteRoiWordmark(body);
 
     if (
@@ -105,6 +116,31 @@ function markRoiWordmarks(container) {
         const src = img.getAttribute('src') || '';
         if (ROI_WORDMARK_RE.test(decodeURIComponent(src))) {
             img.dataset.roiWordmark = 'true';
+        }
+    });
+}
+
+function markStockImages(container) {
+    container.querySelectorAll('img').forEach((img) => {
+        const raw = img.getAttribute('src') || '';
+        let decoded = raw;
+        try {
+            decoded = decodeURIComponent(raw);
+        } catch (_) { /* keep raw */ }
+        const match = decoded.match(STOCK_IMAGE_RE);
+        if (match) {
+            img.dataset.stockImage = `${match[1].toLowerCase()}.png`;
+        }
+    });
+}
+
+function applyThemeStockImages(container, themeId) {
+    const overrides = THEME_STOCK_IMAGES[themeId];
+    if (!overrides) return;
+    container.querySelectorAll('img[data-stock-image]').forEach((img) => {
+        const replacement = overrides[img.dataset.stockImage];
+        if (replacement) {
+            img.src = replacement;
         }
     });
 }
